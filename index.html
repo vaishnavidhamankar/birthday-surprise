@@ -1,0 +1,111 @@
+import tkinter as tk
+import random
+
+root = tk.Tk()
+root.title("Birthday Surprise 🎂")
+root.attributes("-fullscreen", True)
+
+canvas = tk.Canvas(root, bg="black")
+canvas.pack(fill="both", expand=True)
+
+width = root.winfo_screenwidth()
+height = root.winfo_screenheight()
+
+message = """
+🎉 HAPPY BIRTHDAY MY FRIEND! 🎂
+
+May your day be filled with happiness,
+success, laughter and lots of cake! 🎂✨
+
+Thank you for being an amazing friend. ❤️
+
+Enjoy your special day! 🥳
+"""
+
+text_item = canvas.create_text(
+    width//2,
+    height//3,
+    text="",
+    fill="white",
+    font=("Arial", 28, "bold"),
+    justify="center"
+)
+
+current_text = ""
+index = 0
+
+def type_writer():
+    global index, current_text
+
+    if index < len(message):
+        current_text += message[index]
+        canvas.itemconfig(text_item, text=current_text)
+        index += 1
+        root.after(50, type_writer)
+
+particles = []
+
+class Firework:
+    def _init_(self):
+        self.x = random.randint(100, width-100)
+        self.y = random.randint(100, height-100)
+
+        for _ in range(40):
+            angle = random.uniform(0, 6.28)
+            speed = random.uniform(2, 8)
+
+            particle = {
+                "x": self.x,
+                "y": self.y,
+                "dx": speed * random.uniform(-1, 1),
+                "dy": speed * random.uniform(-1, 1),
+                "life": 30,
+                "color": random.choice([
+                    "red", "yellow", "cyan",
+                    "green", "orange", "pink",
+                    "purple", "white"
+                ])
+            }
+            particles.append(particle)
+
+def animate_fireworks():
+    canvas.delete("particle")
+
+    for p in particles[:]:
+        p["x"] += p["dx"]
+        p["y"] += p["dy"]
+        p["life"] -= 1
+
+        if p["life"] <= 0:
+            particles.remove(p)
+            continue
+
+        canvas.create_oval(
+            p["x"]-3,
+            p["y"]-3,
+            p["x"]+3,
+            p["y"]+3,
+            fill=p["color"],
+            outline="",
+            tags="particle"
+        )
+
+    if random.random() < 0.08:
+        Firework()
+
+    root.after(40, animate_fireworks)
+
+exit_text = canvas.create_text(
+    width//2,
+    height-50,
+    text="Press ESC to Exit",
+    fill="gray",
+    font=("Arial", 14)
+)
+
+root.bind("<Escape>", lambda e: root.destroy())
+
+type_writer()
+animate_fireworks()
+
+root.mainloop()
